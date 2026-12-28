@@ -3,10 +3,14 @@
 name: Chromium
 on:
   workflow_dispatch:
+    inputs:
+      minutes: { description: 'Minutes for each stage (a small number is a rehearsal)', default: '325' }
+      from: { description: 'Number of an earlier run to go on from', default: '' }
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: chromium
+  group: chromium-${{ inputs.minutes }}
   cancel-in-progress: false
 jobs:
   s1:
@@ -19,15 +23,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - if: inputs.from != ''
+        uses: actions/download-artifact@v4
+        with: { name: out, path: work, run-id: '${{ inputs.from }}', github-token: '${{ github.token }}' }
       - name: Windows SDK
         shell: pwsh
         run: ./chromium/sdk.ps1
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -54,9 +61,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -83,9 +90,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -112,9 +119,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -141,9 +148,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -170,9 +177,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -199,9 +206,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -228,9 +235,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -257,9 +264,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -286,9 +293,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -315,9 +322,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser
@@ -344,9 +351,9 @@ jobs:
       - name: Build
         id: build
         shell: cmd
-        run: python -u chromium\build.py 280
+        run: python -u chromium\build.py ${{ inputs.minutes }}
       - name: Hand on
-        if: steps.build.outputs.done == 'false'
+        if: ${{ !cancelled() && steps.build.outputs.done != 'true' && hashFiles('work/out.7z') != '' }}
         uses: actions/upload-artifact@v4
         with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
       - name: The browser

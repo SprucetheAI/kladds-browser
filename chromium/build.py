@@ -1,7 +1,7 @@
 """Builds Kladds Browser from Chromium's source on Windows, in stages that fit a machine that is taken away after six hours.
     python chromium/build.py [minutes this stage may take]
 Every stage fetches the same source again and gives all files the same date, so only out/ travels from stage to stage (work/out.7z). Prints done=true when the browser is packed (work/kladds-browser.zip)."""
-import concurrent.futures, os, shutil, signal, subprocess, sys, time
+import concurrent.futures, hashlib, json, os, shutil, signal, subprocess, sys, time
 from pathlib import Path
 
 VERSION = "159.0.8154.113"  # the stable version of the day; a newer one is only this line
@@ -16,6 +16,7 @@ ENV = {**os.environ, "PATH": f"{TOOLS};{os.environ['PATH']}", "DEPOT_TOOLS_WIN_T
 ARGS = """is_debug=false is_component_build=false is_official_build=false dcheck_always_on=false symbol_level=0 blink_symbol_level=0 v8_symbol_level=0
 target_cpu="x64" proprietary_codecs=true ffmpeg_branding="Chrome" treat_warnings_as_errors=false use_remoteexec=false enable_iterator_debugging=false"""
 
+ICON = "chrome/app/theme/chromium/win/chromium.ico"
 # file, what stands there, what shall stand there. Each must be there exactly as often as said, or the build stops here and not after thirty hours
 CHANGES = [
     ("chrome/common/chrome_features.cc", "BASE_FEATURE(kWebium, base::FEATURE_DISABLED_BY_DEFAULT);", "BASE_FEATURE(kWebium, base::FEATURE_ENABLED_BY_DEFAULT);", 1),
@@ -33,11 +34,11 @@ def left(): return MINUTES * 60 - (time.time() - T0)
 def disk(): say("free:", ", ".join(f"{d} {shutil.disk_usage(d).free / 1e9:.0f} GB" for d in ("C:/", "D:/") if os.path.exists(d)))
 
 
-def run(*cmd, cwd=None, tries=1):
+def run(*cmd, cwd=None, tries=1, fine=(0,)):
     cmd = [str(c) for c in cmd]
     for n in range(tries):
         say(">", " ".join(cmd)[:200])
-        if subprocess.run(cmd, cwd=cwd, env=ENV).returncode == 0: return
+        if subprocess.run(cmd, cwd=cwd, env=ENV).returncode in fine: return
         time.sleep(20 * (n + 1))
     raise SystemExit(f"failed: {' '.join(cmd)[:200]}")
 
@@ -57,7 +58,7 @@ def change():
         if s.count(new) == times and s.count(old) != times: continue
         if s.count(old) != times: raise SystemExit(f"{name}: '{old}' is there {s.count(old)} times, not {times}")
         p.write_bytes(s.replace(old, new).encode("utf-8"))
-    shutil.copyfile(HERE.parent / "brand/browser.ico", SRC / "chrome/app/theme/chromium/win/chromium.ico"); say("our name, sign and window are in")
+    shutil.copyfile(HERE.parent / "brand/browser.ico", SRC / ICON); say("our name, sign and window are in")
 
 
 def same_date():
@@ -73,6 +74,12 @@ def same_date():
     dirs = []
     for d, subs, _ in os.walk(SRC): subs[:] = [x for x in subs if x != ".git" and not (d == str(SRC) and x == "out")]; dirs.append(d)
     with concurrent.futures.ThreadPoolExecutor(16) as ex: say("same date on", sum(ex.map(one, dirs)), "files")
+    # the files we changed: the date is the moment their text last changed, so a later stage leaves them alone and a new change is built
+    book = OUT / "kb_changes.json"; old = json.loads(book.read_text()) if book.exists() else {}; new = {}
+    for name in sorted({c[0] for c in CHANGES} | {ICON} | set(old)):
+        if not (SRC / name).exists(): continue
+        h = hashlib.sha256((SRC / name).read_bytes()).hexdigest(); was = old.get(name); new[name] = was if was and was[0] == h else [h, int(time.time())]; os.utime(SRC / name, (new[name][1],) * 2)
+    OUT.mkdir(parents=True, exist_ok=True); book.write_text(json.dumps(new)); say("changed since the last stage:", sum(new[n] != old.get(n) for n in new), "of", len(new))
 
 
 def compile_():
@@ -82,12 +89,20 @@ def compile_():
     say("building for", round(left() / 60), "minutes"); p = subprocess.Popen(["cmd", "/c", "autoninja", "-C", str(OUT), "chrome"], cwd=SRC, env=ENV, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
     while p.poll() is None and left() > 0: time.sleep(5)
     if p.poll() is not None:
-        if p.returncode: raise SystemExit(f"the build failed with {p.returncode}")
-        return True
+        settle()
+        if p.returncode: say(f"the build failed with {p.returncode}")
+        return not p.returncode or None
     say("time is up, stopping in good order"); p.send_signal(signal.CTRL_BREAK_EVENT)
-    try: p.wait(180)
-    except subprocess.TimeoutExpired: pass
-    subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True); return False
+    settle(); subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True); return False
+
+
+def settle():
+    """the compiler outlives the command that started it, and writes down what is finished as the last thing it does"""
+    t = time.time()
+    while b"siso.exe" in subprocess.run(["tasklist", "/FI", "IMAGENAME eq siso.exe", "/NH"], capture_output=True).stdout.lower():
+        if time.time() - t > 600: raise SystemExit("the compiler does not stop")
+        time.sleep(2)
+    say("the compiler is gone after", round(time.time() - t), "seconds; its notes:", {x.name: x.stat().st_size for x in OUT.glob(".siso*")})
 
 
 def pack(done):
@@ -101,12 +116,13 @@ def pack(done):
             elif a.exists() and a.suffix != ".pdb": (to / n).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(a, to / n)
         for x in ("LICENSE",): shutil.copy2(SRC / x, to / "LICENSE.chromium")
         run(ZIP, "a", "-tzip", "-mx=7", WORK / "kladds-browser.zip", to)
-    else: run(ZIP, "a", "-t7z", "-mx=1", "-mtm=on", "-mmt=on", WORK / "out.7z", OUT); say("handed on:", round((WORK / "out.7z").stat().st_size / 1e9, 1), "GB")
+    else: run(ZIP, "a", "-t7z", "-mx=1", "-mtm=on", "-mmt=on", WORK / "out.7z", OUT, fine=(0, 1)); run(ZIP, "t", WORK / "out.7z"); say("handed on:", round((WORK / "out.7z").stat().st_size / 1e9, 1), "GB")
 
 
 if __name__ == "__main__":
-    say("Chromium", VERSION, "in", ROOT, "with", os.cpu_count(), "processors"); disk(); fetch(); change(); same_date(); old = WORK / "out.7z"
-    if old.exists(): run(ZIP, "x", "-y", f"-o{OUT.parent}", old); old.unlink(); disk()
-    done = compile_(); disk(); pack(done); say("done" if done else "to be continued")
+    say("Chromium", VERSION, "in", ROOT, "with", os.cpu_count(), "processors"); disk(); fetch(); old = WORK / "out.7z"
+    if old.exists(): run(ZIP, "x", "-y", "-bso0", f"-o{OUT.parent}", old); old.unlink(); disk()
+    change(); same_date(); done = compile_(); disk(); pack(done); say("done" if done else "stopped by a mistake in the code, the work so far is kept" if done is None else "to be continued")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write(f"done={'true' if done else 'false'}\n")
+    sys.exit(done is None)
