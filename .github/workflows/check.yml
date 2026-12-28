@@ -1,0 +1,14 @@
+# A quick look at every push: the build script parses. Takes seconds.
+name: Check
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m py_compile chromium/build.py
+      - run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free; $env:NUMBER_OF_PROCESSORS
+        shell: pwsh
