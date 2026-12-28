@@ -1,5 +1,5 @@
 # Builds Kladds Browser from Chromium's source on GitHub's free machines. A machine is ours for six hours, so the work goes from stage to stage.
-# Started by hand only: Actions, "Chromium", Run workflow.
+# Started by hand only: Actions, "Chromium", Run workflow. The steps are in chromium/build.py.
 name: Chromium
 on:
   workflow_dispatch:
