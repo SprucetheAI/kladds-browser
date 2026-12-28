@@ -1,5 +1,5 @@
 STATUS: what a person expects from a browser, and where ours stands on Chromium
-STAMP: 2026-12-28 · "works" means checked by `chromium/try.py` or `chromium/drag.py` on Google Chrome 159 with our interface on it
+STAMP: 2026-12-28 · "works" means checked by `chromium/try.py`, `chromium/more.py` or `chromium/drag.py` on Google Chrome 159 with our interface on it
 
 # Features
 
@@ -13,18 +13,18 @@ STAMP: 2026-12-28 · "works" means checked by `chromium/try.py` or `chromium/dra
 | Pin, mute, group with name and colour | works |
 | Two pages side by side | works |
 | Keep for later | works |
-| Bookmarks: star, bar, folders, manager page | star and bar work, manager not walked |
+| Bookmarks: star, bar, folders, manager page | works |
 | History: page, search, suggestions while typing | works |
 | Zoom | works |
 | One title bar, ours | build 2: today Windows puts its own above ours |
-| Cookies per site, clear a site, clear everything | count works, clearing not checked |
-| Downloads: list, pause, open, show | connected, not checked |
-| Tabs to sleep, memory per tab | sleep connected, memory in build 2 |
+| Cookies per site, clear a site, clear everything | works |
+| Downloads: list, pause, go on, stop, clear | works; "open" and "show in folder" not checked |
+| Tabs to sleep, memory per tab | sleep and waking work, memory in build 2 |
 | Print, save, developer tools, task manager | build 2; the keyboard shortcuts are Chromium's |
 | Find on the page | Chromium's bar; ours in build 2 |
-| Extensions: list, switch on and off, remove | connected, not checked |
+| Extensions: list, switch on and off, remove | list and switch work, remove not checked (Chrome asks first) |
 | An extension's own window from our bar | build 2 |
-| Private window | connected, not checked |
+| Private window | opens, apart from the others |
 | Chrome Web Store, Google sign-in on sites | build 2 has to show it |
 | Netflix, Spotify | build 2 has to show it, needs Google's module |
 | Permissions (camera, place, notifications) | Chromium's |

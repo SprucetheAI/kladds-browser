@@ -3,7 +3,7 @@ name: Walk
 on:
   workflow_dispatch:
   push:
-    paths: ['ui/**', 'chromium/bridge.js', 'chromium/try.py', 'chromium/drag.py', 'chromium/trial-api/**', '.github/workflows/walk.yml']
+    paths: ['ui/**', 'chromium/bridge.js', 'chromium/try.py', 'chromium/more.py', 'chromium/drag.py', 'chromium/trial-api/**', '.github/workflows/walk.yml']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,9 @@ jobs:
       - run: mkdir pictures
       - name: The check list
         run: python chromium/try.py pictures
+      - name: The second list
+        if: always()
+        run: python chromium/more.py pictures
       - name: Tabs out and in again
         if: always()
         run: python chromium/drag.py pictures
