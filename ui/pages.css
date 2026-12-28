@@ -164,7 +164,7 @@
 .own .card>.row.warn,.own .card>.row.warn .i{color:var(--k-warn)}
 
 /* extensions */
-.own.extensions .leaf{padding-inline:max(28px,calc(50cqw - 640px))}
+.own.extensions .leaf{padding-inline:max(28px,calc(50cqw - 420px))}
 .own.extensions .leaf>*{max-width:none}
 .own .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 .own .ext{display:flex;flex-direction:column;gap:14px;padding:16px;min-height:204px}
