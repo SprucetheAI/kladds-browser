@@ -1,0 +1,29 @@
+# Our interface on the Google Chrome that is on GitHub's machine: the check list, and pulling tabs out with that machine's real mouse. Pictures are kept.
+name: Walk
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ui/**', 'chromium/bridge.js', 'chromium/try.py', 'chromium/drag.py', 'chromium/trial-api/**', '.github/workflows/walk.yml']
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.60.0 pillow
+      - run: mkdir pictures
+      - name: The check list
+        run: python chromium/try.py pictures
+      - name: Tabs out and in again
+        if: always()
+        run: python chromium/drag.py pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures, retention-days: 7 }

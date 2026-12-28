@@ -1,0 +1,5 @@
+{
+  "manifest_version": 3, "name": "Kladds test helper", "version": "1", "description": "Lends Chrome's functions to Kladds' interface in tests, until our own build allows them. Never shipped.",
+  "permissions": ["tabs", "tabGroups", "sessions", "history", "downloads", "downloads.open", "bookmarks", "browsingData", "cookies", "management", "scripting", "topSites"],
+  "host_permissions": ["<all_urls>"], "background": { "service_worker": "helper.js" }
+}
