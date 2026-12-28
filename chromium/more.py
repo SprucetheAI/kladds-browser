@@ -1,5 +1,6 @@
 """The second list: downloads, private window, sleep, clearing, bookmarks manager, extensions. Everything happens in an empty profile against a small server of our own.
-    python chromium/more.py [folder for the pictures]"""
+    python chromium/more.py [folder for the pictures]
+Downloads are only tried on GitHub's machines: on a person's PC a download manager (IDM) takes them from Chrome and opens its own windows on their screen."""
 import http.server, importlib, json, os, shutil, sys, tempfile, threading, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); T = importlib.import_module("try"); BIG = 6_000_000
@@ -8,9 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); T = importlib.import_m
 class Here(http.server.BaseHTTPRequestHandler):
     def log_message(s, *a): pass
     def do_GET(s):
-        if s.path.startswith("/file"):  # no "attachment" here: Chrome refuses that from an address without https, plain Chrome too
+        if s.path.startswith("/file"):
             a = int((s.headers.get("Range") or "bytes=0-").split("=")[1].split("-")[0]); s.send_response(206 if a else 200)
-            for k, v in {"Content-Type": "application/octet-stream", "Accept-Ranges": "bytes", "ETag": '"1"', "Content-Length": BIG - a, **({"Content-Range": f"bytes {a}-{BIG - 1}/{BIG}"} if a else {})}.items(): s.send_header(k, str(v))
+            for k, v in {"Content-Type": "application/octet-stream", "Content-Disposition": "attachment; filename=kladds-test.bin", "Accept-Ranges": "bytes", "ETag": '"1"', "Content-Length": BIG - a, **({"Content-Range": f"bytes {a}-{BIG - 1}/{BIG}"} if a else {})}.items(): s.send_header(k, str(v))
             s.end_headers()
             try:
                 while a < BIG: k = min(60_000, BIG - a); s.wfile.write(b"k" * k); a += k; time.sleep(.03)
@@ -38,12 +39,14 @@ def must(what, code, wait=8, here=True):
 DL = "chrome.downloads.search({orderBy:['-startTime'],limit:1}).then(([d])=>!!d&&(%s))"
 try:
     cdp = web.c.browser.new_browser_cdp_session(); cdp.send("Extensions.loadUnpacked", {"path": str(X)}); cdp.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": str(DOWN)})  # playwright catches downloads otherwise
-    U(f"act('getdown',{{url:'{AT}/file'}})"); must("a download starts", DL % "d.state==='in_progress'&&d.bytesReceived>0", here=False); ID = H("chrome.downloads.search({orderBy:['-startTime'],limit:1}).then(l=>l[0].id)")
-    U(f"act('downloads',{{id:{ID},to:'pause'}})"); must("it pauses", DL % "d.paused", here=False); U("downloads()"); web.wait(500); w.shot("downloads.png"); U("Pop.hide()")
-    U(f"act('downloads',{{id:{ID},to:'go'}})"); must("goes on", DL % "!d.paused", here=False); must("and arrives whole", DL % f"d.state==='complete'&&d.fileSize==={BIG}", 20, here=False)
-    U(f"act('getdown',{{url:'{AT}/file2'}})"); must("a second one", DL % f"d.id!=={ID}&&d.state==='in_progress'", here=False); I2 = H("chrome.downloads.search({orderBy:['-startTime'],limit:1}).then(l=>l[0].id)"); U(f"act('downloads',{{id:{I2},to:'stop'}})"); must("is stopped", DL % "d.state==='interrupted'", here=False)
-    U("act('getdown',{url:'https://codeload.github.com/SprucetheAI/kladds-browser/zip/refs/heads/claude/KBROWSER-1228'})"); must("a real one from the internet, with its own name", DL % "d.state==='complete'&&d.filename.endsWith('.zip')&&d.fileSize>1e5", 15, here=False)
-    U("act('downloads',{to:'clear'})"); must("the list is emptied", "chrome.downloads.search({}).then(l=>l.length===0)", here=False)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        U(f"act('getdown',{{url:'{AT}/file'}})"); must("a download starts", DL % "d.state==='in_progress'&&d.bytesReceived>0", here=False); ID = H("chrome.downloads.search({orderBy:['-startTime'],limit:1}).then(l=>l[0].id)")
+        U(f"act('downloads',{{id:{ID},to:'pause'}})"); must("it pauses", DL % "d.paused", here=False); U("downloads()"); web.wait(500); w.shot("downloads.png"); U("Pop.hide()")
+        U(f"act('downloads',{{id:{ID},to:'go'}})"); must("goes on", DL % "!d.paused", here=False); must("and arrives whole", DL % f"d.state==='complete'&&d.fileSize==={BIG}", 20, here=False)
+        U(f"act('getdown',{{url:'{AT}/file2'}})"); must("a second one", DL % f"d.id!=={ID}&&d.state==='in_progress'", here=False); I2 = H("chrome.downloads.search({orderBy:['-startTime'],limit:1}).then(l=>l[0].id)"); U(f"act('downloads',{{id:{I2},to:'stop'}})"); must("is stopped", DL % "d.state==='interrupted'", here=False)
+        U("act('getdown',{url:'https://codeload.github.com/SprucetheAI/kladds-browser/zip/refs/heads/claude/KBROWSER-1228'})"); must("a real one from the internet, with its own name", DL % "d.state==='complete'&&d.filename.endsWith('.zip')&&d.fileSize>1e5", 15, here=False)
+        U("act('downloads',{to:'clear'})"); must("the list is emptied", "chrome.downloads.search({}).then(l=>l.length===0)", here=False)
+    else: print("--   downloads: left out, they are tried on GitHub")
     U(f"act('read',{{text:'{AT}/cookie'}})"); must("the site leaves two cookies", "ask('cookies',{}).then(l=>l.length===2)"); U("act('cookies',{drop:'size'})"); must("one is taken away", "ask('cookies',{}).then(l=>l.length===1&&l[0].name==='taste')")
     U(f"act('read',{{text:'{AT}/two'}})"); must("another page", "page().url.endsWith('/two')"); U("act('forgetsite')"); must("the site is forgotten", "ask('cookies',{}).then(l=>l.length===0)")
     must("history has the site", "ask('history',{q:'127.0.0.1',from:0}).then(l=>l.length>=2)"); U(f"act('forget',{{url:'{AT}/two'}})"); must("one page is forgotten", "ask('history',{q:'127.0.0.1',from:0}).then(l=>l.length>0&&!l.some(x=>x.url.endsWith('/two')))")
