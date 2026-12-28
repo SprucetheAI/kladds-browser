@@ -8,7 +8,13 @@ R = Path(__file__).resolve().parent.parent; r = lambda p: (R / p).read_text(enco
 class Win:
     """one window of the browser; ui(code) runs in its interface"""
     def __init__(s, web, target): s.w = web; s.target = target; s.ses = web.b.send("Target.attachToTarget", {"targetId": target, "flatten": False})["sessionId"]; s.id = None; s.n = 0; s.got = {}; s.asks = []; s.cdp("Runtime.enable"); s.cdp("Runtime.addBinding", {"name": "kbAsk"})
-    def send(s, m, a=None): s.n += 1; s.w.b.send("Target.sendMessageToTarget", {"sessionId": s.ses, "message": json.dumps({"id": s.n, "method": m, "params": a or {}})}); return s.n
+    def send(s, m, a=None):
+        s.n += 1
+        try: s.w.b.send("Target.sendMessageToTarget", {"sessionId": s.ses, "message": json.dumps({"id": s.n, "method": m, "params": a or {}})})
+        except Exception as e:
+            if "No session" not in str(e): raise
+            s.w.wins = [w for w in s.w.wins if w is not s]  # its window has been closed
+        return s.n
     def cdp(s, m, a=None, wait=12):
         k = s.send(m, a); t = time.time()
         while k not in s.got:
@@ -41,7 +47,7 @@ class Web:
         gone = [w for w in s.wins if w.id not in [x["id"] for x in s.h.evaluate("chrome.windows.getAll()")]]; s.wins = [w for w in s.wins if w not in gone]
     def pump(s, ms=25):
         """what the pages asked for goes to Chrome, what changed in Chrome goes to the pages"""
-        for w in s.wins:
+        for w in list(s.wins):
             while w.asks: a = w.asks.pop(0); r = s.h.evaluate("([p,a])=>lend(p,a)", [a["path"], a["a"]]); w.send("Runtime.evaluate", {"expression": f"kbLent({a['id']},{json.dumps(r)})"})
         for ns in s.h.evaluate("take()"):
             for w in s.wins: w.send("Runtime.evaluate", {"expression": f"self.kbHeard&&kbHeard('{ns}')"})
@@ -83,7 +89,7 @@ if __name__ == "__main__":
         U("act('new',{url:'https://news.ycombinator.com/'})"); must("three tabs", "S.tabs.length===3&&page().url.includes('ycombinator')&&!nowTab().loading"); U("modeMenu()"); web.wait(500); w.shot("page.png"); U("Pop.hide()")
         U("act('tab',{id:S.active,to:'pin',on:true})"); must("a tab is pinned", "S.tabs[0].pin&&S.tabs[0].host==='news.ycombinator.com'"); U("act('tab',{id:S.active,to:'mute'})"); must("a tab is muted", "S.tabs[0].muted"); U("act('tab',{id:S.active,to:'pin',on:false})"); must("and let go again", "!S.tabs.some(t=>t.pin)")
         U("act('zoom',{by:1.25})"); must("the page gets larger", "page().zoom===1.25"); U("act('zoom',{})"); must("and normal again", "page().zoom===1")
-        U("act('split',{id:S.tabs.find(t=>t.host==='github.com').id})"); must("two pages side by side", "!!S.split&&!!S.other"); web.wait(900); w.shot("split.png"); U("act('split',{})"); must("and one again", "!S.split")
+        U("act('split',{id:S.tabs.find(t=>t.host==='github.com').id})"); must("two pages side by side", "!!S.split&&!!S.other"); must("both pages are drawn, half and half", "(()=>{const v=[...document.querySelector('webui-browser-app').shadowRoot.querySelector('#contentRegion').webviews.values()].map(v=>[v,v.getBoundingClientRect()]).filter(([v,r])=>getComputedStyle(v).visibility==='visible'&&r.width>300);return v.length===2&&v.some(([v])=>v.tabId===document.querySelector('webui-browser-app').shadowRoot.querySelector('#contentRegion').activeWebview.tabId)&&Math.abs(v[0][1].width-v[1][1].width)<14&&v[0][1].left!==v[1][1].left})()"); web.wait(900); w.shot("split.png"); U("act('split',{})"); must("and one again", "!S.split")
         U("act('close',{id:S.active})"); must("a tab closes", "S.tabs.length===2&&S.closed>0"); U("act('reopen',{})"); must("and comes back", "S.tabs.length===3")
         U("act('later',{id:S.tabs.find(t=>t.host==='news.ycombinator.com').id})"); must("a tab is kept for later", "S.tabs.length===2&&S.laterN===1"); U("ask('laterlist').then(l=>act('lateropen',{id:l[0].items[0].id}))"); must("and opened again", "S.tabs.length===3&&S.laterN===0")
         must("history finds a page", "ask('history',{q:'wikipedia',from:0}).then(l=>l.length>0&&l[0].url.includes('wikipedia'))"); must("typing suggests what was seen", "ask('guess',{q:'example'}).then(g=>g.seen.length>0)"); must("the site's cookies are counted", "ask('site').then(s=>typeof s.cookies==='number'&&s.secure)")
