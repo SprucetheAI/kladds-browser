@@ -19,6 +19,7 @@ target_cpu="x64" proprietary_codecs=true ffmpeg_branding="Chrome" treat_warnings
 # file, what stands there, what shall stand there. Each must be there exactly as often as said, or the build stops here and not after thirty hours
 CHANGES = [
     ("chrome/common/chrome_features.cc", "BASE_FEATURE(kWebium, base::FEATURE_DISABLED_BY_DEFAULT);", "BASE_FEATURE(kWebium, base::FEATURE_ENABLED_BY_DEFAULT);", 1),
+    ("chrome/browser/ui/webui_browser/webui_browser_window.cc", "#if BUILDFLAG(IS_CHROMEOS)\n  params.remove_standard_frame = true;", "#if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_WIN)  // one title bar, ours\n  params.remove_standard_frame = true;", 1),
     ("chrome/app/theme/chromium/BRANDING", "PRODUCT_FULLNAME=Chromium", "PRODUCT_FULLNAME=Kladds Browser", 1),
     ("chrome/app/theme/chromium/BRANDING", "PRODUCT_SHORTNAME=Chromium", "PRODUCT_SHORTNAME=Kladds Browser", 1),
     ("chrome/install_static/chromium_install_modes.h", 'kProductPathName[] = L"Chromium"', 'kProductPathName[] = L"Kladds Browser"', 1),

@@ -74,6 +74,8 @@
     const css = spot + (ours(now()?.url) && !halves ? 'margin-left:-20000px' : ''); if (app.style.cssText !== css) app.style.cssText = css; // hiding is not enough, Chromium would still paint the empty tab
     const l = both(), two = halves && l[1]; for (const t of list) { const v = view(t.id); if (!v) continue; const k = two ? l.indexOf(t) : -1, r = halves?.[k], c = r ? `position:absolute;visibility:visible;flex:none;left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px;${ours(t.url) ? 'margin-left:-20000px' : ''}` : ''; if (v.style.cssText !== c) v.style.cssText = c }
   }
+  // follows the frames until they stand still, also while they slide
+  const frames = new ResizeObserver(() => self.kbPlace?.()); for (const id of ['paneA', 'paneB', 'side']) { const e = document.getElementById(id); if (e) frames.observe(e) }
   // the page that gets the keyboard is the one in use
   region.shadowRoot.addEventListener('focusin', e => { const v = e.target.closest?.('cr-tab-webview'), t = v && both().find(t => view(t.id) === v); if (t && !t.active) api('tabs.update', t.id, { active: true }) });
   const handler = () => app.browserProxy_?.handler || self.kbHandler, command = (id, name) => { const h = handler(); if (h?.runCommand) return h.runCommand(id); unknown.push(name); throw new Error('This comes with our own build.') }; // one line of C++ in our build runs Chrome's own commands

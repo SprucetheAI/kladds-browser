@@ -64,7 +64,7 @@ def dress(w):
            w.ui(f"self.kbWindow={w.id};" + LEND + r("chromium/bridge.js") + ";'bridge'")]
     for f in ("base.js", "pops.js"): out.append(w.ui(r("ui/" + f) + "\n;'" + f + "'"))
     out.append(w.ui("kbLayers(Pop);'layers'"))
-    out.append(w.ui("\n;".join(r("ui/" + f) for f in ("shell.js", "home.js", "side.js", "pages.js")) + "\n;'shell'"))
+    out.append(w.ui("\n;".join(r("ui/" + f) for f in ("shell.js", "home.js", "side.js", "pages.js")) + "\n;self.kbPlace=()=>place();'shell'"))
     pics = {p.name: "data:image/svg+xml;base64," + base64.b64encode(p.read_bytes()).decode() for p in (R / "brand").glob("*.svg")}
     w.ui("(()=>{const P=" + json.dumps(pics) + ",fix=e=>{const n=(e.getAttribute('src')||'').split('/').pop();if(P[n])e.src=P[n]};const all=()=>document.querySelectorAll('img').forEach(fix);all();new MutationObserver(all).observe(document.body,{childList:true,subtree:true})})()")
     return out
