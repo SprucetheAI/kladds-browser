@@ -1,4 +1,4 @@
-STATUS: the way forward, decided 2026-12-28. Our interface runs on real Chromium; our own build has not started
+STATUS: the way forward, decided 2026-12-28. Our interface runs on real Chromium; the first own build runs on GitHub (Actions, "Chromium")
 STAMP: 2026-12-28 · `python chromium/try.py` 9 of 9 on Google Chrome 159; build hours and prices read from real runs the same day
 
 # Kladds Browser on our own Chromium
