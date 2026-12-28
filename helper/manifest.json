@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Kladds Browser helper",
+  "version": "1.0",
+  "description": "Sets the network route of one mode.",
+  "permissions": ["proxy", "privacy"]
+}

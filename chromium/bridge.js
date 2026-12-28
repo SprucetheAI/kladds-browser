@@ -1,0 +1,33 @@
+// Kladds' face on Chromium's own web-page browser window (Webium). Stands where the WebView2 host stood: shell.js asks, this answers from Chromium's tabs.
+// ponytail: borrows the services from Chromium's stock elements, which stay underneath and hidden; in our own build the page gets them directly.
+(() => {
+  const app = document.querySelector('webui-browser-app'), A = app.shadowRoot, strip = A.querySelector('#tabstrip'), region = A.querySelector('#contentRegion'), svc = strip.tabStripService_;
+  const heard = new Set(), send = data => { for (const f of heard) f({ data }) }, HOME = 'kladds://home', unknown = self.kbUnknown = [];
+  const hostOf = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.hostname.replace(/^www\./, '') : '' } catch { return '' } };
+  const home = u => !u || u === 'about:blank' || /^chrome:\/\/(newtab|new-tab-page)/.test(u), raw = () => strip.items_.flatMap(i => i.tabData ? [i.tabData] : (i.tabs || []).map(t => t.tabData || t));
+  const view = id => region.webviews && [...(region.webviews.values ? region.webviews.values() : region.webviews)].find(v => v.tabId === id), now = () => raw().find(t => t.isActive), nav = {}, faces = {};
+  // the look is real, these are examples until modes are profiles in our own build
+  const modes = [['work', 'Work', 'brief', 158], ['personal', 'Personal', 'home', 60], ['dev', 'Develop', 'code', 262]].map(([id, name, icon, hue]) => ({ id, name, icon, hue, route: '', tabs: 0, later: 0, awake: 0 })); let mode = 'work';
+  const card = t => ({ id: t.id, url: home(t.url) ? HOME : t.url, title: t.title, host: hostOf(t.url), pin: false, keep: false, group: null, login: null, app: null, on: true, state: 'live', loading: t.networkState === 1 || t.networkState === 2, sound: !!t.alertStates?.length, muted: false, dirty: false, live: false });
+  function state() { const l = raw(), a = now(), n = a && nav[a.id] || {}; for (const m of modes) m.tabs = m.awake = m.id === mode ? l.length : 0; return { mode, secret: false, modes, tabs: l.map(card), active: a?.id, split: null, focus: a?.id, groups: [], page: a ? { id: a.id, url: home(a.url) ? HOME : a.url, back: !!n.back, forward: !!n.forward, zoom: 1, mark: null, error: null, popups: 0, bad: false, holds: null } : null, other: null, later: [], laterN: 0, closed: 0 } }
+  let last = '', busy = 0;
+  async function look() { if (busy) return; busy = 1; try { const a = now(), v = a && view(a.id); if (v) nav[a.id] = { back: await v.canGoBack(), forward: await v.canGoForward() } } catch { } busy = 0; for (const t of raw()) { const h = hostOf(t.url), d = t.favicon?.dataUrl; if (h && d && t.networkState !== 1 && faces[h] !== d) { faces[h] = d; send({ on: 'icon', d: { host: h, data: d } }) } } const s = state(), k = JSON.stringify(s); if (k !== last) { last = k; send({ on: 'state', d: s }); lay() } }
+  const was = strip.updated; strip.updated = function (...a) { was?.apply(this, a); look() }; setInterval(() => { if (!document.hidden) look() }, 400); // ponytail: a timer, until our build tells us about history itself
+  const address = s => { s = s.trim(); if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return s; if (!/\s/.test(s) && (/^[^/?#]+\.[a-z]{2,}([/?#:]|$)/i.test(s) || /^(localhost|\d+\.\d+\.\d+\.\d+)([:/]|$)/i.test(s))) return (/^(localhost|\d)/.test(s) ? 'http://' : 'https://') + s; return 'https://www.google.com/search?q=' + encodeURIComponent(s) };
+  const at = d => view(d.id || now()?.id), create = async url => { const r = await svc.createTabAt(null, url && url !== HOME ? url : null); return r?.tab?.id ?? r?.id };
+  const layers = {}; let spot = 'position:fixed;';
+  // Chromium's own element is reduced to the page; ours lies around it, popovers above it
+  function lay() { app.style.cssText = spot + (home(now()?.url) ? 'visibility:hidden' : '') }
+  const do_ = {
+    hello: () => ({ version: 'chromium', trial: true, state: state(), dark: true, shared: null, marks: { bar: [], other: [] }, ext: [], clean: null, kdown: false, today: null, downloads: [], max: false, front: true, fresh: false, set: { theme: 'dark', accent: 'family', tabs: 'top', bar: 'auto', search: 'https://www.google.com/search?q=%s', suggest: true, tools: [], own: [], side: '', sideOpen: false, keys: true, quiet: true } }),
+    new: d => create(d.url), select: d => svc.activateTab(d.id), close: d => svc.closeNodes([d.id]), read: async d => { const u = address(d.text || ''); if (d.front === false || d.new) return create(u); const a = now(), v = at(d); if (v && a) await v.guestHandler.navigate(u); else await create(u) },
+    back: d => at(d)?.goBack(), forward: d => at(d)?.goForward(), reload: d => at(d)?.reload(), stop: d => at(d)?.stopLoading(), mode: d => { mode = d.id; last = ''; look() }, icons: d => d.hosts.filter(h => faces[h]).map(host => ({ host, data: faces[host] })),
+    place: d => { const [x, y, w, h] = d.page; spot = `position:fixed;z-index:2;left:${x}px;top:${y}px;width:${w}px;height:${h}px;`; lay() },
+    pop: d => { const l = layers[d.name]; if (l) l.style.cssText = `left:${d.at[0]}px;top:${d.at[1]}px;width:${d.at[2]}px;height:${d.at[3]}px;visibility:visible`; return null }, unpop: d => { const l = layers[d.name]; if (l) l.style.cssText = '' },
+    min: () => app.onMinimizeClick_(), max: () => app.onMaximizeClick_(), bye: () => app.onCloseClick_()
+  };
+  chrome.webview = { addEventListener: (_, f) => heard.add(f), postMessage: async ({ id, what, d }) => { let ok, error; try { if (do_[what]) ok = await do_[what](d || {}); else { unknown.push(what); ok = null } } catch (e) { error = String(e.message || e) } if (id) send({ re: id, ok: ok ?? null, ...(error ? { error } : {}) }) } };
+  // a popover is a layer of the same page here, with the live page behind its glass
+  self.kbLayers = Pop => { for (const name of ['menu', 'toast']) { const l = layers[name] = document.createElement('div'); l.className = 'pop poplayer'; document.body.append(l); Pop.docs[name] = { body: l, documentElement: document.documentElement, get activeElement() { return document.activeElement }, querySelector: s => l.querySelector(s), querySelectorAll: s => l.querySelectorAll(s) } } };
+  const only = new CSSStyleSheet(); only.replaceSync('#rootContainer,#main{position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:auto!important;height:auto!important;border-radius:0!important}#topContainer,webui-browser-bookmark-bar{display:none!important}content-region{position:absolute!important;inset:0!important;margin:0!important;border-radius:0!important}'); A.adoptedStyleSheets = [...A.adoptedStyleSheets, only]; lay();
+})();

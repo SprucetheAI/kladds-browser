@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Measure me</title>
+<style>
+/* every number here is known: the check compares what the tools say with it */
+*{box-sizing:border-box}body{margin:0;font:16px/24px "Segoe UI",sans-serif;color:#22262b;background:#fff}
+main{width:960px;margin:0 auto;padding:40px 0 80px}
+h1{font:700 44px/48px Georgia,serif;margin:0 0 16px}h2,h4{margin:32px 0 8px;font-size:22px;line-height:28px}
+.cards{display:flex;gap:24px}.card{width:304px;height:180px;padding:16px 20px 24px;border:2px solid #d9dde2;border-radius:12px}
+.card:last-child{margin-top:12px}
+.dark{background:#14161a;color:#e9ecef;padding:32px;margin-top:40px;border-radius:16px}
+.pale{color:#a9aeb5}.half{opacity:.5}.wide{color:oklch(0.55 0.2 260)}
+.photo{background:linear-gradient(90deg,#335,#a53);color:#fff;padding:24px;margin-top:24px}
+code{font-family:"No Such Font",Consolas,monospace}
+button{font:600 14px/20px "Segoe UI";padding:10px 18px;border:0;border-radius:10px;background:#1f5fd0;color:#fff}
+.scroll{height:120px;overflow:auto;border:1px solid #ccc;margin-top:24px}.scroll p{margin:12px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="top">Plan the week</h1>
+<p class="pale" id="pale">Pale words that are hard to read on white.</p>
+<div class="cards"><div class="card" id="a"><b>First</b><br>Known size and padding.</div><div class="card" id="b"><b>Second</b><br><span class="half" id="half">Half gone words</span></div><div class="card" id="c"><b>Third</b><br><code>npm run build</code></div></div>
+<h4 id="jumps">A heading that skips two levels</h4>
+<p class="wide" id="wide">A colour written in oklch.</p>
+<img id="noalt" width="80" height="60" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60'%3E%3Crect width='80' height='60' fill='%23c86'/%3E%3C/svg%3E">
+<img width="80" height="60" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60'%3E%3Crect width='80' height='60' fill='%236c8'/%3E%3C/svg%3E">
+<button id="named">Save</button> <button id="unnamed"><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#fff"/></svg></button>
+<label>Mail <input id="labelled"></label> <input id="unlabelled">
+<section class="dark" id="dark"><h2>On dark</h2><p>Light words on a dark panel.</p></section>
+<div class="photo" id="photo">Words over a gradient</div>
+<div class="scroll"><p>One</p><p>Two</p><p>Three</p><p>Four</p><p>Five</p><p id="deep">Six</p></div>
+<div id="shadow"></div>
+<div style="height:900px"></div><p id="last">The end</p>
+</main>
+<script>
+document.getElementById('shadow').attachShadow({ mode: 'open' }).innerHTML = '<p id="inner" style="margin:12px 0;padding:6px">Inside a shadow root</p>';
+window.clicks = 0; addEventListener('click', () => clicks++); addEventListener('pointerdown', () => clicks++);
+window.shift = 0; new PerformanceObserver(l => l.getEntries().forEach(e => shift += e.value)).observe({ type: 'layout-shift', buffered: true });
+</script>
+</body>
+</html>

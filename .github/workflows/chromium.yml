@@ -1,0 +1,355 @@
+# Builds Kladds Browser from Chromium's source on GitHub's free machines. A machine is ours for six hours, so the work goes from stage to stage.
+# Started by hand only: Actions, "Chromium", Run workflow.
+name: Chromium
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chromium
+  cancel-in-progress: false
+jobs:
+  s1:
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s2:
+    needs: s1
+    if: needs.s1.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s3:
+    needs: s2
+    if: needs.s2.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s4:
+    needs: s3
+    if: needs.s3.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s5:
+    needs: s4
+    if: needs.s4.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s6:
+    needs: s5
+    if: needs.s5.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s7:
+    needs: s6
+    if: needs.s6.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s8:
+    needs: s7
+    if: needs.s7.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s9:
+    needs: s8
+    if: needs.s8.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s10:
+    needs: s9
+    if: needs.s9.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s11:
+    needs: s10
+    if: needs.s10.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }
+  s12:
+    needs: s11
+    if: needs.s11.outputs.done == 'false'
+    runs-on: windows-2022
+    timeout-minutes: 358
+    outputs:
+      done: ${{ steps.build.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: work }
+      - name: Windows SDK
+        shell: pwsh
+        run: ./chromium/sdk.ps1
+      - name: Build
+        id: build
+        shell: cmd
+        run: python -u chromium\build.py 280
+      - name: Hand on
+        if: steps.build.outputs.done == 'false'
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: work/out.7z, overwrite: true, compression-level: 0, retention-days: 3, if-no-files-found: error }
+      - name: The browser
+        if: steps.build.outputs.done == 'true'
+        uses: actions/upload-artifact@v4
+        with: { name: kladds-browser-windows, path: work/kladds-browser.zip, compression-level: 0, retention-days: 30, if-no-files-found: error }

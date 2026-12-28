@@ -1,0 +1,4 @@
+out/
+*.old
+__pycache__/
+trial/

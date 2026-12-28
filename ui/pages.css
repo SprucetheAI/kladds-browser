@@ -1,0 +1,206 @@
+/* Our own pages: a list at the side, one calm column beside it. Narrow panes turn the list into a row. */
+.own{height:100%;container:own/inline-size}
+.own .lay{display:flex;height:100%}
+.own h1{font:var(--k-font-clock);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own nav{display:flex;flex-direction:column;gap:2px;width:186px;flex:none;margin:36px 0 0 max(18px,calc(50cqw - 460px));overflow:hidden auto;scrollbar-width:none}
+.own nav button{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:12px;color:var(--k-dim);text-align:left;flex:none}
+.own nav button:hover{background:var(--k-hover)}
+.own nav button[aria-current]{background:var(--k-card);color:var(--k-text);font-weight:600}
+.own nav button[aria-current] .i{color:var(--k-accent)}
+.own nav span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own .leaf{flex:1;min-width:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--k-track) transparent;padding:36px 28px 90px 44px;display:flex;flex-direction:column;gap:28px}
+.own .leaf>*{width:100%;max-width:660px;flex:none}
+
+/* pieces */
+.own .card{padding:0;border-radius:18px;background:var(--k-card)}
+.own .card .field{margin:0}
+.own .card.pad{display:flex;flex-direction:column;gap:14px;padding:16px}
+.own .card>.row{min-height:54px;padding:9px 16px;gap:13px;border-radius:0}
+.own .card>.row>.i{color:var(--k-dim)}
+.own .card>.row+.row{background:linear-gradient(var(--k-line),var(--k-line)) 16px 0/calc(100% - 32px) 1px no-repeat}
+.own .card>.row.tall{min-height:72px}
+.own .part{display:flex;flex-direction:column;gap:12px}
+.own .part>.title{padding-left:2px}
+.own .btn.pick{padding:0 11px 0 14px;font-weight:400}
+.own .btn[aria-pressed=true]{background:var(--k-lit);color:var(--k-accent)}
+.own .tile:disabled{opacity:.35;background:var(--k-card)}
+.own .tile{min-height:76px}
+.own .still .tile{color:var(--k-faint);background:none;box-shadow:inset 0 0 0 1px var(--k-line)}
+.own .soon,.own .plan{padding:2px 9px;border-radius:10px;font:var(--k-font-small);background:var(--k-track);color:var(--k-dim);flex:none}
+.own .plan{background:var(--k-lit);color:var(--k-accent);font-weight:600;padding:5px 13px;border-radius:14px}
+.own .yes{display:flex;align-items:center;gap:7px;color:var(--k-accent);font-weight:600}
+.own .none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--k-faint);padding:70px 20px;text-align:center;margin:auto}
+.own .none .btn{color:var(--k-text)}
+.own .none .btn.main{color:var(--k-on-accent)}
+.own .hued{display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;flex:none;background:oklch(.88 .1 var(--h));color:var(--k-on-accent)}
+[data-theme="light"] .own .hued{background:oklch(.5 .12 var(--h))}
+.own .link{display:inline-flex;align-items:center;gap:6px;color:var(--k-faint)}
+.own .link:hover{color:var(--k-accent)}
+
+.own .lay>.lost{flex:1}
+.own .leaf>div:not([class]){display:flex;flex-direction:column;gap:28px}
+.own .bring>div:empty,.own .leaf>div:not([class]):empty{display:none}
+.own .disc[title=More] .i{stroke-width:2.8}
+
+/* drawings to choose from */
+.own .pics{display:grid;gap:12px}
+.own .three{grid-template-columns:repeat(3,1fr)}
+.own .few{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.own .pic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 10px 12px;border-radius:18px;background:var(--k-card);color:var(--k-dim);transition:transform var(--k-spring-feedback-time) var(--k-spring-feedback)}
+.own .pic:hover{color:var(--k-text);background:var(--k-raised)}
+.own .pic:active{transform:scale(.98)}
+.own .pic[aria-pressed=true]{color:var(--k-text);font-weight:600;box-shadow:inset 0 0 0 2px var(--k-accent)}
+.own .few .pic{min-height:88px;padding:14px 8px 11px}
+.own .few .pic .i{height:26px}
+.own .pic small{color:var(--k-faint);font:var(--k-font-small);order:3;margin-top:-8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own .win{display:block;width:100%;height:auto;border-radius:10px}
+.own .win .b{fill:var(--b)}.own .win .r{fill:var(--r)}.own .win .f{fill:var(--f)}.own .win .a{fill:var(--k-accent)}
+.own .win.dark{--b:#22211e;--r:#8b8982;--f:#45433e}
+.own .win.light{--b:#f4f2eb;--r:#8f8c83;--f:#d8d5ca}
+.own .win.now{--b:var(--k-hover);--r:var(--k-faint);--f:var(--k-track)}
+.own .both{position:relative;width:100%}
+.own .both .light{position:absolute;inset:0;clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+.own .hues,.own .big{display:flex;align-items:center;justify-content:center;height:58px}
+.own .hues .hued+.hued{margin-left:-9px}
+.own .own-search{margin-top:-2px}
+.own .path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* memory: the same tab, further and further away */
+.own .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.own .stage{display:flex;flex-direction:column;align-items:center;gap:11px;padding:16px 10px 14px;border-radius:18px;background:var(--k-card);color:var(--k-dim);text-align:center}
+.own .stage .btn{background:var(--k-track)}
+.own .stage .btn:hover{background:var(--k-raised)}
+.own .stage>.meter{width:74%;height:4px}
+.own .tabpic{display:flex;align-items:center;gap:8px;width:92%;height:34px;padding:0 10px;border-radius:12px;background:var(--k-raised)}
+.own .tabpic i{width:14px;height:14px;border-radius:5px;background:var(--k-accent);flex:none}
+.own .tabpic b{height:5px;border-radius:3px;background:var(--k-dim);flex:1}
+.own .tabpic .i{color:var(--k-dim)}
+.own .s2{opacity:.62}
+.own .s3,.own .s4{background:none;box-shadow:inset 0 0 0 1px var(--k-line)}
+.own .s3 i,.own .s4 i{background:var(--k-track)}
+.own .s3 b,.own .s4 b{background:var(--k-track)}
+
+/* keys, about, bring over, log */
+.own .keys{columns:2;column-gap:44px}
+.own .keys .part{break-inside:avoid;margin-bottom:30px;gap:6px}
+.own table{width:100%;border-collapse:collapse}
+.own td{padding:7px 2px;border-bottom:1px solid var(--k-line);color:var(--k-dim)}
+.own td:last-child{text-align:right;white-space:nowrap;color:var(--k-faint)}
+.own kbd{display:inline-block;min-width:22px;padding:2px 7px;margin-left:4px;border-radius:7px;background:var(--k-card);color:var(--k-text);font:var(--k-font-small);text-align:center}
+.own .sign{display:flex;align-items:center;gap:20px}
+.own .sign .name{font:var(--k-font-head)}
+.own .bring{display:flex;flex-direction:column;gap:26px}
+.own .brand{display:grid;place-items:center;width:32px;height:32px;border-radius:16px;background:var(--k-track);font:600 15px/1 'Segoe UI Variable Text','Segoe UI',sans-serif}
+.own .modes .btn{padding-left:7px}
+.own .sums{display:flex;flex-wrap:wrap;gap:12px 34px}
+.own .sums>div{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 9px}
+.own .sums .i{color:var(--k-accent)}
+.own .sums b{font:var(--k-font-head)}
+.own .sums .dim{grid-column:1/3}
+.own .log{font:var(--k-font-small)}
+.own .card>.row.log{min-height:36px}
+.own .log .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* lists that scroll under a standing head */
+.own .leaf.fix{overflow:hidden;padding:0;gap:0}
+.own .leaf.fix>*{max-width:none}
+.own .top{display:flex;align-items:center;gap:8px}
+.own .fix .top{padding:36px 28px 16px 44px;max-width:860px}
+.own .top h1{flex:1;min-width:60px}
+.own .top .finder{width:230px}
+.own .finder{position:relative;display:block;flex:0 1 auto}
+.own .finder .i{position:absolute;left:12px;top:10px;color:var(--k-faint);pointer-events:none}
+.own .finder .field{padding-left:36px;border-radius:18px}
+.own .leaf.fix>.list{flex:1;min-height:0;padding:0 28px 60px 34px}
+.own .list.bare{display:flex}
+.own .list>*{max-width:790px}
+.own .list>.title{padding:22px 10px 8px}
+.own .list>.title:first-child{padding-top:4px}
+.own .item{padding:0 6px 0 0;min-height:42px;gap:0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 42px}
+.own .item:hover{background:var(--k-hover)}
+.own .item .hit{display:flex;align-items:center;gap:12px;flex:1;min-width:0;height:42px;padding:0 10px;border-radius:12px;text-align:left}
+.own .item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.own .item .hit>.dim:last-child{flex:1 1 70px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own .item .at{width:36px;font-variant-numeric:tabular-nums;flex:none}
+.own .item .disc{opacity:0}
+.own .item:hover .disc,.own .item:focus-within .disc{opacity:1}
+.own .fold{display:grid;place-items:center;width:18px;color:var(--k-accent)}
+.own .foot{height:60px}
+.own.history .top{max-width:none;padding-inline:max(28px,calc(50cqw - 420px))}
+.own.history .leaf.fix>.list{padding-inline:max(18px,calc(50cqw - 430px))}
+.own.history .list>*{max-width:860px}
+
+/* bookmarks */
+.own .tree{width:210px;margin-left:max(14px,calc(50cqw - 540px));padding-bottom:30px}
+.own .tree button{padding-left:calc(12px + var(--d)*16px)}
+.own .tree small{color:var(--k-faint);font:var(--k-font-small);font-weight:400}
+.own .into,.own nav button.into{background:var(--k-lit);box-shadow:inset 0 0 0 1.5px var(--k-accent)}
+.own .above::before,.own .below::before{content:"";position:absolute;left:8px;right:8px;height:2px;border-radius:1px;background:var(--k-accent)}
+.own .above::before{top:0}.own .below::before{bottom:0}
+.own .held{opacity:.35}
+.ghost{position:fixed;left:0;top:0;z-index:9;display:flex;align-items:center;gap:9px;height:36px;max-width:260px;padding:0 14px 0 11px;border-radius:14px;background:var(--k-solid);box-shadow:var(--k-shadow);pointer-events:none;white-space:nowrap;overflow:hidden}
+
+/* passwords */
+.own .side{display:flex;flex-direction:column;gap:12px;width:322px;flex:none;margin-left:max(0px,calc(50cqw - 520px));padding:36px 0 18px 18px}
+.own .side>.top{padding:0 0 4px 10px;gap:2px}
+.own .side>.finder{margin:0 4px 0 6px}
+.own .health{padding:0 6px}
+.own .health .btn{height:30px;padding:0 13px;font-weight:400}
+.own .names{flex:1;min-height:0;display:flex;flex-direction:column;gap:1px;padding-right:2px}
+.own .names .row{min-height:52px;flex:none}
+.own .names .face{border-radius:8px}
+.own .flag{width:7px;height:7px;border-radius:4px;background:var(--k-warn);flex:none}
+.own .calm{display:flex;align-items:center;gap:8px;padding:10px 6px 0 10px;color:var(--k-faint);font:var(--k-font-small)}
+.own .calm span:first-of-type{flex:1}
+.own .vaulty .leaf{padding-top:40px}
+.own .vault{display:flex;flex-direction:column;gap:18px;max-width:560px}
+.own .disc[aria-pressed=true]{color:var(--k-accent)}
+.own .who{display:flex;align-items:center;gap:16px}
+.own .who .back{display:none}
+.own .what{width:76px;flex:none;color:var(--k-faint)}
+.own .val{user-select:text;-webkit-user-select:text;cursor:text;overflow-wrap:anywhere}
+.own .pass{font:14px/20px Consolas,monospace}
+.own .said{white-space:pre-wrap}
+.own .card>.row.warn,.own .card>.row.warn .i{color:var(--k-warn)}
+
+/* extensions */
+.own.extensions .leaf{padding-inline:max(28px,calc(50cqw - 640px))}
+.own.extensions .leaf>*{max-width:none}
+.own .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.own .ext{display:flex;flex-direction:column;gap:14px;padding:16px;min-height:204px}
+.own .ext.off>*:not(.feet):not(:first-child),.own .ext.off>:first-child>:not(.sw){opacity:.5}
+.own .ext>.mid{gap:13px}
+.own .ext .title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own .ext>.feet{gap:4px;margin:auto -4px -4px}
+.own .ext>.feet .btn+.btn{margin-left:4px}
+.own .mays{display:flex;flex-direction:column;align-items:start;gap:7px}
+.own .may{display:flex;gap:10px;color:var(--k-dim)}
+.own .may i{width:8px;height:8px;border-radius:4px;margin-top:5px;flex:none;background:var(--k-good)}
+.own .may[data-level=careful] i{background:var(--k-warn)}
+.own .may[data-level=strong] i{background:var(--k-bad)}
+.own .mays .link{padding-left:18px}
+.own .hole{align-items:center;justify-content:center;background:none;box-shadow:inset 0 0 0 1px var(--k-line);color:var(--k-faint)}
+
+@container own (max-width:760px){
+  .own .lay{flex-direction:column}
+  .own .lay nav{flex-direction:row;width:auto;margin:10px 0 0;padding:0 14px 8px;overflow:auto hidden;gap:4px}
+  .own nav button{padding:0 11px}
+  .own:not(.bookmarks) nav button:not([aria-current]) span{display:none}
+  .own .tree button{padding-left:12px}
+  .own .tree span{max-width:140px}
+  .own .leaf{padding:24px 18px 60px}
+  .own .fix .top{padding:22px 18px 12px}
+  .own .leaf.fix>.list{padding:0 10px 40px}
+  .own .keys{columns:1}
+  .own .stages{grid-template-columns:1fr 1fr}
+  .own .side{width:100%;margin:0;padding:24px 12px 14px;flex:1;min-height:0}
+  .own .vaulty .leaf{display:none;padding-top:22px}
+  .own .deep .side{display:none}
+  .own .deep .leaf{display:flex}
+  .own .who .back{display:grid;margin-left:-8px}
+}
+@container own (max-width:560px){
+  .own .top .btn span{display:none}
+  .own .top .btn .i{margin:0 -3px}
+  .own .top .finder{width:180px}
+}
